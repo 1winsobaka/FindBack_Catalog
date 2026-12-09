@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FindBack Catalog</title>
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#catalog" aria-label="FindBack Catalog — до каталогу">
+        <span class="brand-mark" aria-hidden="true">FB</span>
+        <span>FindBack</span>
+      </a>
+      <nav class="main-nav" aria-label="Основна навігація">
+        <button class="nav-button is-active" type="button" data-view="catalog">Каталог</button>
+        <button class="nav-button" type="button" data-view="add">Додати знахідку</button>
+        <button class="nav-button" type="button" data-view="moderator" id="moderator-nav" hidden>Модератор</button>
+      </nav>
+      <button class="profile-button" type="button" id="profile-button" aria-haspopup="dialog">
+        Профіль
+      </button>
+    </header>
+
+    <main>
+      <section class="view is-active" id="catalog-view" aria-labelledby="catalog-heading">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Шкільний каталог знахідок</p>
+            <h1 id="catalog-heading">Знайдіть загублену річ</h1>
+          </div>
+        </div>
+
+        <form class="search-panel" id="search-form" role="search">
+          <label class="search-field" for="search-input">
+            <span>Пошук за назвою</span>
+            <input id="search-input" name="search" type="search" placeholder="Наприклад, рюкзак">
+          </label>
+          <label class="filter-field" for="category-filter">
+            <span>Категорія</span>
+            <select id="category-filter" name="category">
+              <option value="">Усі категорії</option>
+              <option value="Одяг">Одяг</option>
+              <option value="Сумки">Сумки</option>
+              <option value="Навчання">Навчання</option>
+              <option value="Електроніка">Електроніка</option>
+              <option value="Інше">Інше</option>
+            </select>
+          </label>
+          <button class="button button-secondary" type="button" id="clear-search">Очистити</button>
+        </form>
+
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+        <div class="item-grid" id="item-grid"></div>
+        <p class="empty-state" id="catalog-empty" hidden>Відповідних знахідок не знайдено.</p>
+      </section>
+
+      <section class="view" id="add-view" aria-labelledby="add-heading" hidden>
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Нова знахідка</p>
+            <h1 id="add-heading">Додати знайдену річ</h1>
+          </div>
+        </div>
+
+        <form class="form-card" id="add-item-form">
+          <div class="form-grid">
+            <label for="item-name">Назва <span aria-hidden="true">*</span>
+              <input id="item-name" name="name" type="text" maxlength="80" required>
+            </label>
+            <label for="item-category">Категорія <span aria-hidden="true">*</span>
+              <select id="item-category" name="category" required>
+                <option value="">Оберіть категорію</option>
+                <option value="Одяг">Одяг</option>
+                <option value="Сумки">Сумки</option>
+                <option value="Навчання">Навчання</option>
+                <option value="Електроніка">Електроніка</option>
+                <option value="Інше">Інше</option>
+              </select>
+            </label>
+            <label for="item-location">Де знайдено <span aria-hidden="true">*</span>
+              <input id="item-location" name="location" type="text" maxlength="120" required>
+            </label>
+            <label for="item-date">Дата знахідки <span aria-hidden="true">*</span>
+              <input id="item-date" name="date" type="date" required>
+            </label>
+            <label for="item-pickup">Де забрати <span aria-hidden="true">*</span>
+              <input id="item-pickup" name="pickup" type="text" maxlength="120" required>
+            </label>
+            <label for="item-photo">Фото речі <span aria-hidden="true">*</span>
+              <input id="item-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+            </label>
+          </div>
+          <p class="field-help">JPG, PNG або WebP, не більше 2 МБ. Не фотографуйте людей чи документи.</p>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Додати до каталогу</button>
+          </div>
+          <p class="form-message" id="add-message" role="alert"></p>
+        </form>
+      </section>
+
+      <section class="view" id="moderator-view" aria-labelledby="moderator-heading" hidden>
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Панель модератора</p>
+            <h1 id="moderator-heading">Запити та керування</h1>
+          </div>
+        </div>
+        <div class="moderator-layout">
+          <section aria-labelledby="claims-heading">
+            <h2 id="claims-heading">Очікують перевірки</h2>
+            <div id="claims-list" class="claims-list"></div>
+            <p class="empty-state" id="claims-empty" hidden>Немає очікуваних запитів.</p>
+          </section>
+          <section aria-labelledby="management-heading">
+            <h2 id="management-heading">Картки каталогу</h2>
+            <div id="management-list" class="management-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="profile-dialog" aria-labelledby="profile-heading">
+      <form method="dialog" class="dialog-card" id="profile-form">
+        <div class="dialog-heading">
+          <h2 id="profile-heading">Профіль</h2>
+          <button class="icon-button" type="button" id="close-profile" aria-label="Закрити">&times;</button>
+        </div>
+        <label for="profile-name">Імʼя або нікнейм
+          <input id="profile-name" name="name" type="text" maxlength="60" required>
+        </label>
+        <label for="profile-class">Клас
+          <input id="profile-class" name="className" type="text" maxlength="20" required>
+        </label>
+        <fieldset>
+          <legend>Роль</legend>
+          <label class="radio-label">
+            <input type="radio" name="role" value="user" checked>
+            Користувач
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="role" value="moderator">
+            Модератор
+          </label>
+        </fieldset>
+        <p class="field-help">Це локальний профіль для прототипу, а не захищений вхід.</p>
+        <button class="button button-primary" type="submit" value="save">Зберегти</button>
+      </form>
+    </dialog>
+
+    <dialog id="claim-dialog" aria-labelledby="claim-heading">
+      <form method="dialog" class="dialog-card" id="claim-form">
+        <div class="dialog-heading">
+          <h2 id="claim-heading">Це моя річ</h2>
+          <button class="icon-button" type="button" id="close-claim" aria-label="Закрити">&times;</button>
+        </div>
+        <p id="claim-item-name"></p>
+        <label for="claim-description">Опишіть особливі прикмети <span aria-hidden="true">*</span>
+          <textarea id="claim-description" name="description" maxlength="300" required></textarea>
+        </label>
+        <p class="field-help">Імʼя та клас беруться з локального профілю.</p>
+        <button class="button button-primary" type="submit" value="submit">Надіслати запит</button>
+        <p class="form-message" id="claim-message" role="alert"></p>
+      </form>
+    </dialog>
+
+    <dialog id="edit-dialog" aria-labelledby="edit-heading">
+      <form method="dialog" class="dialog-card" id="edit-item-form">
+        <div class="dialog-heading">
+          <h2 id="edit-heading">Редагувати картку</h2>
+          <button class="icon-button" type="button" id="close-edit" aria-label="Закрити">&times;</button>
+        </div>
+        <label for="edit-name">Назва
+          <input id="edit-name" type="text" maxlength="80" required>
+        </label>
+        <label for="edit-category">Категорія
+          <select id="edit-category" required>
+            <option value="Одяг">Одяг</option>
+            <option value="Сумки">Сумки</option>
+            <option value="Навчання">Навчання</option>
+            <option value="Електроніка">Електроніка</option>
+            <option value="Інше">Інше</option>
+          </select>
+        </label>
+        <label for="edit-location">Де знайдено
+          <input id="edit-location" type="text" maxlength="120" required>
+        </label>
+        <label for="edit-date">Дата
+          <input id="edit-date" type="date" required>
+        </label>
+        <label for="edit-pickup">Де забрати
+          <input id="edit-pickup" type="text" maxlength="120" required>
+        </label>
+        <button class="button button-primary" type="submit" value="save">Зберегти</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="js/app.js"></script>
+  </body>
+</html>
