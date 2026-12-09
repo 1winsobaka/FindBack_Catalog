@@ -593,4 +593,64 @@ The remaining cases are intentionally `Not Run` or `Blocked` until their require
 - Photo upload privacy for people/documents requires human policy enforcement or an approved content detector, neither of which is in scope.
 - Cross-browser compatibility requires additional browsers and viewports.
 - Large-catalog performance needs a numeric acceptance threshold.
-- Exact date/future-date rules and hidden characteristic verification rules are not specified beyond the distinguishing-description field.
+- Whether future dates are valid remains unspecified. Version 2 hidden-feature handling is specified in `version2.md`, but LocalStorage does not provide confidentiality.
+
+## Version 2.0 browser checks
+
+The following checks were run against the current client-side implementation in a browser. Test data in LocalStorage was restored after each run.
+
+- **Test Case ID**: TC-V2-FR2-01
+- **Requirement ID**: FR2-01
+- **Title**: Keep hidden item feature out of the public catalog
+**Steps**:
+1. Add an item with a hidden feature.
+2. Verify the feature is saved and is not shown in the catalog.
+3. Open Moderator view and inspect the associated claim.
+4. Repeat item creation without entering an optional hidden feature.
+**Expected Result**: The feature is saved for moderator review only; an empty optional feature does not block item creation; legacy items without the field still render.
+**Actual Result**: A populated feature was saved and shown with the moderator claim, not in the catalog. An item without a feature was also added. A legacy item without the field rendered normally.
+**Status**: Pass
+
+- **Test Case ID**: TC-V2-FR2-02
+- **Requirement ID**: FR2-02
+- **Title**: Combine location and date filters with existing filters
+**Steps**:
+1. Filter by a case-insensitive location substring.
+2. Filter by an exact date.
+3. Combine date, location, category, and title search.
+4. Clear filters.
+**Expected Result**: Each filter returns matching cards, combined filters narrow results, and Clear restores the full catalog.
+**Actual Result**: All separate and combined filters returned the expected cards; Clear restored all three test cards.
+**Status**: Pass
+
+- **Test Case ID**: TC-V2-FR2-03
+- **Requirement ID**: FR2-03
+- **Title**: Hide and restore a card photo
+**Steps**:
+1. As moderator, hide a card photo.
+2. Verify the catalog no longer renders the image and shows that it is hidden.
+3. Restore the photo and return to the catalog.
+**Expected Result**: Hiding preserves the card and photo data; restoring makes the image visible again.
+**Actual Result**: The public card showed the hidden-photo state without an image; the moderator restored the photo and it rendered again.
+**Status**: Pass
+
+- **Test Case ID**: TC-V2-FR2-04
+- **Requirement ID**: FR2-04
+- **Title**: Prevent duplicate approval for competing claims
+**Steps**:
+1. Create two pending claims for one searching item.
+2. Approve the first claim.
+3. Inspect the remaining claim actions.
+**Expected Result**: The item becomes returned; the other claim remains visible and can be rejected, but cannot be approved again.
+**Actual Result**: The second claim remained pending with its Reject action available and no Approve action.
+**Status**: Pass
+
+- **Test Case ID**: TC-V2-NFR-01
+- **Requirement ID**: NFR-004
+- **Title**: Verify new filters at 320 px viewport width
+**Steps**:
+1. Set the browser viewport to 320 px wide.
+2. Compare document scroll width with viewport width.
+**Expected Result**: The document does not exceed the viewport width.
+**Actual Result**: Document width and viewport width were both 320 px.
+**Status**: Pass

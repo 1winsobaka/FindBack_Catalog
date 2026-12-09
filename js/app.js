@@ -170,21 +170,32 @@ function renderCatalog() {
   const grid = getElement("item-grid");
   const search = getElement("search-input").value.trim().toLocaleLowerCase("uk");
   const category = getElement("category-filter").value;
+  const location = getElement("location-filter").value.trim().toLocaleLowerCase("uk");
+  const date = getElement("date-filter").value;
 
   const filtered = items.filter((item) => {
     const matchesSearch = !search || item.name.toLocaleLowerCase("uk").includes(search);
     const matchesCategory = !category || item.category === category;
-    return matchesSearch && matchesCategory;
+    const matchesLocation = !location || (item.location || "").toLocaleLowerCase("uk").includes(location);
+    const matchesDate = !date || item.date === date;
+    return matchesSearch && matchesCategory && matchesLocation && matchesDate;
   });
 
   grid.replaceChildren();
 
   filtered.forEach((item) => {
     const card = makeElement("article", "item-card");
-    const photo = makeElement("img", "item-photo");
-    photo.src = item.photo || "";
-    photo.alt = item.name;
-    photo.loading = "lazy";
+    let photo;
+    if (item.photoVisible === false) {
+      photo = makeElement("div", "item-photo item-photo-hidden", "Фото приховано модератором");
+      photo.setAttribute("role", "img");
+      photo.setAttribute("aria-label", "Фото приховано модератором");
+    } else {
+      photo = makeElement("img", "item-photo");
+      photo.src = item.photo || "";
+      photo.alt = item.name;
+      photo.loading = "lazy";
+    }
 
     const content = makeElement("div", "item-content");
     content.appendChild(makeElement("h2", "", item.name));
@@ -226,13 +237,8 @@ function formatDate(value) {
 }
 
 function validateTextFields(form) {
-  const values = new FormData(form);
-  for (const [key, value] of values.entries()) {
-    if (typeof value === "string" && value.trim().length === 0) {
-      return false;
-    }
-  }
-  return form.checkValidity();
+  const requiredFields = form.querySelectorAll("input[required]:not([type='file']), select[required], textarea[required]");
+  return Array.from(requiredFields).every((field) => field.value.trim().length > 0) && form.checkValidity();
 }
 
 function readPhotoFile(file) {
@@ -280,8 +286,10 @@ async function handleAddItem(event) {
       category: data.get("category"),
       location: data.get("location").trim(),
       date: data.get("date"),
+      secretFeature: data.get("secretFeature").trim(),
       pickup: data.get("pickup").trim(),
       photo,
+      photoVisible: true,
       status: "searching",
       createdAt: new Date().toISOString()
     };
@@ -405,10 +413,15 @@ function renderModerator() {
     const meta = makeElement("div", "claim-meta");
     meta.appendChild(makeElement("span", "", `Користувач: ${claim.claimantName}, ${claim.claimantClass}`));
     meta.appendChild(makeElement("span", "", `Прикмети: ${claim.description}`));
+    meta.appendChild(makeElement("span", "", `Прихована прикмета: ${item.secretFeature || "Не задана"}`));
     card.appendChild(meta);
 
     const actions = makeElement("div", "claim-actions");
-    actions.appendChild(makeButton("Підтвердити", "button-primary", "approve", claim.id));
+    if (item.status !== "returned") {
+      actions.appendChild(makeButton("Підтвердити", "button-primary", "approve", claim.id));
+    } else {
+      actions.appendChild(makeElement("span", "field-help", "Картку вже повернуто. Цей запит не можна підтвердити повторно."));
+    }
     actions.appendChild(makeButton("Відхилити", "button-danger", "reject", claim.id));
     card.appendChild(actions);
     claimsList.appendChild(card);
@@ -420,10 +433,12 @@ function renderModerator() {
     const meta = makeElement("div", "claim-meta");
     meta.appendChild(makeElement("span", "", `Статус: ${item.status === "returned" ? "Повернуто" : "Шукає власника"}`));
     meta.appendChild(makeElement("span", "", `Місце видачі: ${item.pickup}`));
+    meta.appendChild(makeElement("span", "", `Фото: ${item.photoVisible === false ? "Приховано" : "Відображається"}`));
     card.appendChild(meta);
 
     const actions = makeElement("div", "management-actions");
     actions.appendChild(makeButton("Редагувати", "button-secondary", "edit", item.id));
+    actions.appendChild(makeButton(item.photoVisible === false ? "Показати фото" : "Приховати фото", "button-secondary", "toggle-photo", item.id));
     actions.appendChild(makeButton(item.status === "returned" ? "Повернути в каталог" : "Позначити повернутим", "button-secondary", "toggle-status", item.id));
     actions.appendChild(makeButton("Видалити", "button-danger", "delete", item.id));
     card.appendChild(actions);
@@ -433,11 +448,16 @@ function renderModerator() {
 
 function approveClaim(claimId) {
   const claim = claims.find((candidate) => candidate.id === claimId);
-  if (!claim) {
+  if (!claim || claim.status !== "pending") {
     return;
   }
   const item = items.find((candidate) => candidate.id === claim.itemId);
   if (!item) {
+    return;
+  }
+  if (item.status === "returned") {
+    showToast("Картку вже повернуто. Цей запит не можна підтвердити повторно.");
+    renderModerator();
     return;
   }
   claim.status = "approved";
@@ -473,6 +493,7 @@ function openEditDialog(itemId) {
   getElement("edit-category").value = item.category;
   getElement("edit-location").value = item.location;
   getElement("edit-date").value = item.date;
+  getElement("edit-secret-feature").value = item.secretFeature || "";
   getElement("edit-pickup").value = item.pickup;
   getElement("edit-dialog").showModal();
 }
@@ -495,6 +516,7 @@ function handleEditSubmit(event) {
   item.category = getElement("edit-category").value;
   item.location = location;
   item.date = getElement("edit-date").value;
+  item.secretFeature = getElement("edit-secret-feature").value.trim();
   item.pickup = pickup;
   if (!writeJson(STORAGE_KEYS.items, items)) {
     return;
@@ -517,6 +539,20 @@ function toggleItemStatus(itemId) {
   renderModerator();
   renderCatalog();
   showToast("Статус картки змінено.");
+}
+
+function toggleItemPhoto(itemId) {
+  const item = items.find((candidate) => candidate.id === itemId);
+  if (!item) {
+    return;
+  }
+  item.photoVisible = item.photoVisible === false;
+  if (!writeJson(STORAGE_KEYS.items, items)) {
+    return;
+  }
+  renderModerator();
+  renderCatalog();
+  showToast(item.photoVisible ? "Фото знову відображається." : "Фото приховано в каталозі.");
 }
 
 function deleteItem(itemId) {
@@ -549,6 +585,8 @@ function handleModeratorAction(event) {
     openEditDialog(id);
   } else if (action === "toggle-status") {
     toggleItemStatus(id);
+  } else if (action === "toggle-photo") {
+    toggleItemPhoto(id);
   } else if (action === "delete") {
     deleteItem(id);
   }
@@ -568,10 +606,14 @@ function bindEvents() {
 
   getElement("search-input").addEventListener("input", renderCatalog);
   getElement("category-filter").addEventListener("change", renderCatalog);
+  getElement("location-filter").addEventListener("input", renderCatalog);
+  getElement("date-filter").addEventListener("change", renderCatalog);
   getElement("search-form").addEventListener("submit", (event) => event.preventDefault());
   getElement("clear-search").addEventListener("click", () => {
     getElement("search-input").value = "";
     getElement("category-filter").value = "";
+    getElement("location-filter").value = "";
+    getElement("date-filter").value = "";
     renderCatalog();
   });
 

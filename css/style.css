@@ -143,7 +143,7 @@ h2 {
 
 .search-panel {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) 220px auto;
+  grid-template-columns: minmax(180px, 1fr) repeat(3, minmax(140px, 180px)) auto;
   align-items: end;
   gap: 12px;
   margin-bottom: 18px;
@@ -248,6 +248,15 @@ button:focus-visible {
   height: 190px;
   object-fit: cover;
   background: #e8edf5;
+}
+
+.item-photo-hidden {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  color: var(--muted);
+  text-align: center;
+  font-weight: 700;
 }
 
 .item-content {
@@ -449,6 +458,10 @@ fieldset {
 }
 
 @media (max-width: 900px) {
+  .search-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .item-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

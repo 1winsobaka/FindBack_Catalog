@@ -47,6 +47,14 @@
               <option value="Інше">Інше</option>
             </select>
           </label>
+          <label class="filter-field" for="location-filter">
+            <span>Місце знахідки</span>
+            <input id="location-filter" name="location" type="search" placeholder="Наприклад, бібліотека">
+          </label>
+          <label class="filter-field" for="date-filter">
+            <span>Дата знахідки</span>
+            <input id="date-filter" name="date" type="date">
+          </label>
           <button class="button button-secondary" type="button" id="clear-search">Очистити</button>
         </form>
 
@@ -84,6 +92,9 @@
             <label for="item-date">Дата знахідки <span aria-hidden="true">*</span>
               <input id="item-date" name="date" type="date" required>
             </label>
+            <label for="item-secret-feature">Прихована прикмета
+              <textarea id="item-secret-feature" name="secretFeature" maxlength="300"></textarea>
+            </label>
             <label for="item-pickup">Де забрати <span aria-hidden="true">*</span>
               <input id="item-pickup" name="pickup" type="text" maxlength="120" required>
             </label>
@@ -91,7 +102,7 @@
               <input id="item-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
             </label>
           </div>
-          <p class="field-help">JPG, PNG або WebP, не більше 2 МБ. Не фотографуйте людей чи документи.</p>
+          <p class="field-help">JPG, PNG або WebP, не більше 2 МБ. Не фотографуйте людей чи документи. Приховану прикмету використовує модератор для перевірки; у цьому прототипі вона не є конфіденційною.</p>
           <div class="form-actions">
             <button class="button button-primary" type="submit">Додати до каталогу</button>
           </div>
@@ -187,6 +198,9 @@
         </label>
         <label for="edit-date">Дата
           <input id="edit-date" type="date" required>
+        </label>
+        <label for="edit-secret-feature">Прихована прикмета
+          <textarea id="edit-secret-feature" maxlength="300"></textarea>
         </label>
         <label for="edit-pickup">Де забрати
           <input id="edit-pickup" type="text" maxlength="120" required>
